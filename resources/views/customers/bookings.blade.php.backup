@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pemesanan - Booking.com</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #262626;
+        }
+
+        .navbar {
+            background: #003b95;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            font-size: 25px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #003b95;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .booking-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #e5e5e5;
+        }
+
+        .booking-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .booking-code {
+            color: #003b95;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confirmed, .paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .cancelled, .failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-item small {
+            color: #777;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .detail-item strong {
+            font-size: 15px;
+        }
+
+        .price {
+            color: #003b95;
+            font-size: 20px !important;
+        }
+
+        .booking-footer {
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #006ce4;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #0054b8;
+        }
+
+        .empty {
+            background: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .empty h3 {
+            color: #003b95;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 92%;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Booking.com</h2>
+
+        <div>
+            <a href="{{ route('customer.dashboard') }}">Dashboard</a>
+            <a href="{{ route('customer.booking') }}">Pesan Tiket</a>
+            <a href="{{ route('customer.bookings') }}">Pemesanan Saya</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="header">
+            <h1>Riwayat Pemesanan</h1>
+            <p>Lihat informasi dan status seluruh pemesanan tiket penerbangan Anda.</p>
+        </div>
+
+        @if(isset($bookings) && $bookings->count() > 0)
+
+            @foreach($bookings as $booking)
+
+                @php
+                    $bookingStatus = strtolower($booking->status ?? 'pending');
+                    $paymentStatus = strtolower($booking->payment_status ?? 'pending');
+                @endphp
+
+                <div class="booking-card">
+
+                    <div class="booking-top">
+                        <div>
+                            <div class="booking-code">
+                                {{ $booking->booking_code }}
+                            </div>
+
+                            <small style="color:#777;">
+                                Tanggal pemesanan:
+                                {{ $booking->booking_date
+                                    ? \Carbon\Carbon::parse($booking->booking_date)->format('d M Y')
+                                    : '-' }}
+                            </small>
+                        </div>
+
+                        <span class="status {{ $bookingStatus }}">
+                            {{ ucfirst($bookingStatus) }}
+                        </span>
+                    </div>
+
+                    <div class="details">
+
+                        <div class="detail-item">
+                            <small>Total Pembayaran</small>
+                            <strong class="price">
+                                Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Metode Pembayaran</small>
+                            <strong>
+                                {{ $booking->payment_method ?? 'Belum dipilih' }}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Status Pembayaran</small>
+                            <strong>
+                                <span class="status {{ $paymentStatus }}">
+                                    {{ ucfirst($paymentStatus) }}
+                                </span>
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Tanggal Pembayaran</small>
+                            <strong>
+                                {{ $booking->paid_at
+                                    ? \Carbon\Carbon::parse($booking->paid_at)->format('d M Y H:i')
+                                    : 'Belum dibayar' }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="booking-footer">
+
+                        <span style="color:#666;font-size:13px;">
+                            Kode pemesanan: {{ $booking->booking_code }}
+                        </span>
+
+                        @if($paymentStatus !== 'paid')
+                            <a href="{{ route('customer.payment', $booking->id) }}"
+                               class="btn">
+                                Lanjutkan Pembayaran
+                            </a>
+                        @else
+                            <span style="color:#198754;font-weight:bold;">
+                                Pembayaran berhasil
+                            </span>
+                        @endif
+
+                    </div>
+
+                </div>
+
+            @endforeach
+
+        @else
+
+            <div class="empty">
+                <h3>Belum Ada Pemesanan</h3>
+                <p>Anda belum memiliki riwayat pemesanan tiket penerbangan.</p>
+
+                <a href="{{ route('customer.booking') }}" class="btn">
+                    Cari Penerbangan
+                </a>
+            </div>
+
+        @endif
+
+    </main>
+
+    <footer>
+        © {{ date('Y') }} Booking.com - Sistem Pemesanan Tiket Pesawat
+    </footer>
+
+</body>
+</html>
