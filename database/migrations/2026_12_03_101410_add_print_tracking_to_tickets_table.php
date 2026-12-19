@@ -8,16 +8,31 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('tickets', function (Blueprint $table) {
-            $table->timestamp('printed_at')->nullable();
-            $table->unsignedBigInteger('printed_by')->nullable();
-        });
+        if (!Schema::hasColumn('tickets', 'printed_at')) {
+            Schema::table('tickets', function (Blueprint $table) {
+                $table->timestamp('printed_at')->nullable();
+            });
+        }
+
+        if (!Schema::hasColumn('tickets', 'printed_by')) {
+            Schema::table('tickets', function (Blueprint $table) {
+                $table->unsignedBigInteger('printed_by')->nullable();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('tickets', function (Blueprint $table) {
-            $table->dropColumn(['printed_at', 'printed_by']);
-        });
+        if (Schema::hasColumn('tickets', 'printed_at')) {
+            Schema::table('tickets', function (Blueprint $table) {
+                $table->dropColumn('printed_at');
+            });
+        }
+
+        if (Schema::hasColumn('tickets', 'printed_by')) {
+            Schema::table('tickets', function (Blueprint $table) {
+                $table->dropColumn('printed_by');
+            });
+        }
     }
 };
